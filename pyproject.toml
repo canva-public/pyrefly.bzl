@@ -1,6 +1,6 @@
 [project]
 name = "pyrefly-bzl"
-version = "0.5.1"
+version = "0.5.2"
 requires-python = ">=3.11"
 dependencies = [
   "opentelemetry-exporter-otlp-json-file==0.65b0",
