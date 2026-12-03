@@ -45,6 +45,33 @@ def test_minify_retains_only_type_relevant_files(tmp_path: Path) -> None:
     assert transformed_import_roots(output) == [output / "site-packages"]
 
 
+def test_minify_preserves_typed_python_fallback_for_native_module(
+    tmp_path: Path,
+) -> None:
+    """An empty native shim must not shadow a typed Python implementation."""
+    repository = tmp_path / "wheel"
+    import_root = repository / "site-packages"
+    package = import_root / "sample"
+    package.mkdir(parents=True)
+    source = "def value() -> int: return 1\n"
+    (package / "native.py").write_text(source)
+    (package / ("native" + importlib.machinery.EXTENSION_SUFFIXES[0])).touch()
+    output = tmp_path / "output"
+    args = cli.MinifyOptions(
+        output_dir=output,
+        bazel_bin_dir=tmp_path / "bin",
+        repository_root=repository,
+        import_path=[import_root],
+        input_root=tmp_path,
+        input_path=[repository],
+    )
+
+    assert minify_runner.run(args) == 0
+    package_output = output / "site-packages" / "sample"
+    assert (package_output / "native.py").read_text() == source
+    assert not (package_output / "native.pyi").exists()
+
+
 def test_minify_can_expose_an_external_repository_root(tmp_path: Path) -> None:
     """Import-all-repositories adds the transformed external artifact root."""
     repository = tmp_path / "wheel"

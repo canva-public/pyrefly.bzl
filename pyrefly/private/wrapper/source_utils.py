@@ -62,7 +62,9 @@ def generate_native_shims(
             bazel_bin_dir,
         ).parent
         shim = output / relative_parent / module_name
-        if not shim.exists():
+        # Compiled wheels can ship a typed Python fallback for the same module
+        # (for example SQLAlchemy's Cython modules). An empty .pyi would hide it.
+        if not shim.exists() and not shim.with_suffix(".py").exists():
             shim.parent.mkdir(parents=True, exist_ok=True)
             shim.touch()
 
