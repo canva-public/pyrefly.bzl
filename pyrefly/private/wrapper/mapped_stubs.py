@@ -113,11 +113,20 @@ def materialize_mapped_stub_dependencies(
         bazel_bin_dir,
         input_root,
     ).effective_roots
-    for source in files:
-        relative = output_relative_path(source, roots, input_root)
+    relative_paths = [
+        (source, output_relative_path(source, roots, input_root)) for source in files
+    ]
+    python_modules = {
+        relative for source, relative in relative_paths if source.suffix == ".py"
+    }
+    for source, relative in relative_paths:
         suffix = native_extension_suffix(source)
         if suffix is not None:
             relative = relative.with_name(source.name[: -len(suffix)] + ".pyi")
+            # Compiled wheels can ship a typed Python fallback for the same
+            # module. An empty .pyi would hide it.
+            if relative.with_suffix(".py") in python_modules:
+                continue
             destination_path = destination / relative
             destination_path.parent.mkdir(parents=True, exist_ok=True)
             destination_path.touch()
