@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pyrefly.private.wrapper import cli, minify_runner
 from pyrefly.private.wrapper.transformed import (
+    MAPPED_STUB_DEPENDENCY_ROOT,
     MAPPED_STUB_ROOT,
     transformed_import_roots,
 )
@@ -196,3 +197,46 @@ def test_minify_complete_mapped_stubs_replace_runtime_sources(
         output / MAPPED_STUB_ROOT / "sample-stubs" / "__init__.pyi"
     ).read_text() == "value: int\n"
     assert not (output / "site-packages" / "sample").exists()
+
+
+def test_mapped_stub_dependencies_preserve_typed_python_fallback_for_native_module(
+    tmp_path: Path,
+) -> None:
+    """An empty native shim must not hide a mapped dependency's Python module."""
+    runtime_root = tmp_path / "runtime" / "site-packages"
+    runtime_package = runtime_root / "sample"
+    runtime_package.mkdir(parents=True)
+    (runtime_package / "__init__.py").write_text("value = 'runtime'\n")
+
+    mapped_root = tmp_path / "mapped" / "site-packages"
+    mapped_package = mapped_root / "sample-stubs"
+    mapped_package.mkdir(parents=True)
+    (mapped_package / "__init__.pyi").write_text("value: int\n")
+
+    dependency_root = tmp_path / "mapped_dependency" / "site-packages"
+    dependency = dependency_root / "mapped_dependency"
+    dependency.mkdir(parents=True)
+    source = "def value() -> int: return 1\n"
+    (dependency / "native.py").write_text(source)
+    (dependency / ("native" + importlib.machinery.EXTENSION_SUFFIXES[0])).touch()
+    (dependency / ("compiled" + importlib.machinery.EXTENSION_SUFFIXES[0])).touch()
+
+    output = tmp_path / "output"
+    args = cli.MinifyOptions(
+        output_dir=output,
+        bazel_bin_dir=tmp_path / "bin",
+        repository_root=tmp_path / "runtime",
+        import_path=[runtime_root],
+        input_root=tmp_path,
+        input_path=[runtime_root],
+        mapped_stub_import_path=[mapped_root],
+        mapped_stub_path=[mapped_root],
+        mapped_stub_dependency_import_path=[dependency_root],
+        mapped_stub_dependency_path=[dependency_root],
+    )
+
+    assert minify_runner.run(args) == 0
+    dependency_output = output / MAPPED_STUB_DEPENDENCY_ROOT / "mapped_dependency"
+    assert (dependency_output / "native.py").read_text() == source
+    assert not (dependency_output / "native.pyi").exists()
+    assert (dependency_output / "compiled.pyi").is_file()
