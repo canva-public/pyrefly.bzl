@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
   "opentelemetry-exporter-otlp-json-file==0.65b0",
   "opentelemetry-sdk==1.44.0",
-  "simple-parsing==0.1.8",
+  "simple-parsing==0.1.10",
   "tomli-w==1.2.0",
 ]
 
