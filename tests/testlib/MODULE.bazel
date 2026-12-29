@@ -3,18 +3,24 @@ module(
     version = "0.0.0",
 )
 
-bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "rules_python", version = "2.5.2")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
     is_default = True,
     python_version = "3.13.11",
 )
+python.toolchain(python_version = "3.15.2")
 
 pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
 pip.parse(
     hub_name = "pytest_deps",
     python_version = "3.13.11",
+    requirements_lock = "//:requirements.txt",
+)
+pip.parse(
+    hub_name = "pytest_deps",
+    python_version = "3.15.2",
     requirements_lock = "//:requirements.txt",
 )
 use_repo(pip, "pytest_deps")

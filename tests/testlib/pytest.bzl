@@ -13,6 +13,7 @@ def _pytest_test_impl(
         data,
         env,
         args,
+        python_version,
         **kwargs):
     args = [
         "$(location %s)" % src
@@ -26,6 +27,7 @@ def _pytest_test_impl(
         deps = [_PYTEST_BAZEL_PKG] + (deps or []),
         env = env,
         main_module = "pytest_bazel",
+        python_version = python_version,
         srcs = srcs,
         visibility = visibility,
         **kwargs
@@ -39,6 +41,11 @@ pytest_test = macro(
         "data": attr.label_list(default = [], configurable = False),
         "deps": attr.label_list(default = [], configurable = False),
         "env": attr.string_dict(default = {}, configurable = False),
+        "python_version": attr.string(
+            default = "",
+            configurable = False,
+            doc = "Python version to run the test under. Defaults to the default toolchain.",
+        ),
         "srcs": attr.label_list(default = [], configurable = False),
     },
     doc = "Defines a py_test that uses pytest-bazel as its entry point.",
