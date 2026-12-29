@@ -5,16 +5,25 @@ pyrefly_test_executable(
     name = "pyrefly_test_executable",
 )
 
-pytest_test(
-    name = "wrapper_tests",
-    srcs = glob(["*.py"]),
-    args = ["-q"],
-    data = [":pyrefly_test_executable"],
-    env = {
-        "PYREFLY_TEST_EXECUTABLE": "$(rootpath :pyrefly_test_executable)",
-    },
-    deps = [
-        "//pyrefly/private/baseline_updater:baseline_updater_lib",
-        "//pyrefly/private/wrapper:wrapper_lib",
-    ],
-)
+[
+    pytest_test(
+        name = name,
+        srcs = glob(["*.py"]),
+        args = ["-q"],
+        data = [":pyrefly_test_executable"],
+        env = {
+            "PYREFLY_TEST_EXECUTABLE": "$(rootpath :pyrefly_test_executable)",
+        },
+        python_version = python_version,
+        deps = [
+            "//pyrefly/private/baseline_updater:baseline_updater_lib",
+            "//pyrefly/private/wrapper:wrapper_lib",
+        ],
+    )
+    for name, python_version in [
+        ("wrapper_tests", None),
+        # The wrapper runs on the interpreter of the target being checked, so it must also work on
+        # the newest Python release.
+        ("wrapper_tests_py315", "3.15.2"),
+    ]
+]

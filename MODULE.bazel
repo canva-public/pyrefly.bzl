@@ -8,6 +8,13 @@ bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "rules_pycross", version = "2.0.0-alpha.2")
 
+# Only applies when this module is the root: tests need a final Python 3.15 release, which older
+# rules_python versions lack, without raising the minimum version for consumers.
+single_version_override(
+    module_name = "rules_python",
+    version = "2.5.2",
+)
+
 bazel_dep(name = "rules_shell", version = "0.8.0", dev_dependency = True)
 bazel_dep(name = "rules_testing", version = "0.9.0", dev_dependency = True)
 bazel_dep(name = "bazel_lib", version = "3.2.0", dev_dependency = True)
@@ -44,6 +51,13 @@ python.toolchain(
     python_version = "3.13.11",
 )
 
+python_dev = use_extension(
+    "@rules_python//python/extensions:python.bzl",
+    "python",
+    dev_dependency = True,
+)
+python_dev.toolchain(python_version = "3.15.2")
+
 pycross = use_extension(
     "@rules_pycross//pycross/extensions:pycross.bzl",
     "pycross",
@@ -56,7 +70,10 @@ pycross.configure_toolchains(
         "x86_64-apple-darwin",
         "x86_64-unknown-linux-gnu",
     ],
-    python_versions = ["3.13.11"],
+    python_versions = [
+        "3.13.11",
+        "3.15.2",
+    ],
 )
 
 uv = use_extension(

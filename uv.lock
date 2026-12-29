@@ -1,6 +1,10 @@
 version = 1
 revision = 3
 requires-python = ">=3.11"
+resolution-markers = [
+    "python_full_version >= '3.15'",
+    "python_full_version < '3.15'",
+]
 
 [[package]]
 name = "docstring-parser"
@@ -100,21 +104,21 @@ dependencies = [
 requires-dist = [
     { name = "opentelemetry-exporter-otlp-json-file", specifier = "==0.65b0" },
     { name = "opentelemetry-sdk", specifier = "==1.44.0" },
-    { name = "simple-parsing", specifier = "==0.1.8" },
+    { name = "simple-parsing", specifier = "==0.1.10" },
     { name = "tomli-w", specifier = "==1.2.0" },
 ]
 
 [[package]]
 name = "simple-parsing"
-version = "0.1.8"
+version = "0.1.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docstring-parser" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/be/67/e3e5b89f1c81ca574a157104b0ecebfc3096933cbf58f644c9cb0a56c94f/simple_parsing-0.1.8.tar.gz", hash = "sha256:19c2a9002ebd7ad281fce579f9b2a0aa0c4d67e1688cee0e8cdf6d8e98ec2c18", size = 255933, upload-time = "2026-01-20T23:29:05.258Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/1e/4cfe4156554c3c593d4a981a027da4f9d9105c6ef59cfc44c0fe62b621e9/simple_parsing-0.1.10.tar.gz", hash = "sha256:3207f9b78033243391730c8eacb4e0acc4edf900e67171af1937391f1ad96062", size = 346865, upload-time = "2026-12-15T21:04:17.294Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/70/46/eab9fe2a4a2f6665a7c79b2007121a00ba95502fef50c1537d8147b4f91c/simple_parsing-0.1.8-py3-none-any.whl", hash = "sha256:4d1ef136a28674b3ebb9760cacda4d6f01de32de0b280a869df977d182f12947", size = 113438, upload-time = "2026-01-20T23:29:04.17Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/ec/c59c99e03be7d3a82ceeb7398ec1c21813e21219f10a371f405260b162dc/simple_parsing-0.1.10-py3-none-any.whl", hash = "sha256:118c8f1401fe6a664a09c56bb26ba8d29a8b33b3151db1d5a60bd9ae8125ca81", size = 114366, upload-time = "2026-12-15T21:04:15.836Z" },
 ]
 
 [[package]]
